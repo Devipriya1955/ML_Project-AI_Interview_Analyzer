@@ -1,0 +1,23 @@
+# Core dependencies
+flask>=3.0.3
+flask-cors>=4.0.1
+
+# Computer Vision
+opencv-python>=4.9.0.80
+mediapipe>=0.10.30
+
+# Audio processing
+librosa>=0.10.2
+soundfile>=0.12.1
+moviepy>=1.0.3
+
+# ML / Model inference
+onnxruntime>=1.18.1
+scikit-learn>=1.5.1
+joblib>=1.4.2
+numpy>=1.26.4
+pandas>=2.2.2
+
+# Visualization & reporting
+matplotlib>=3.9.1
+Pillow>=10.4.0

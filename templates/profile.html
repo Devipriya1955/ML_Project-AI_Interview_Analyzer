@@ -1,0 +1,594 @@
+{% extends "layout.html" %}
+
+{% block title %}Profile - Interview Performance Analyzer{% endblock %}
+
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar-section">
+            <div class="profile-avatar" id="avatarPreview" style="{% if user.avatar_url %}background: url('{{ user.avatar_url }}'); background-size: cover; background-position: center;{% endif %}">
+                {% if not user.avatar_url %}
+                <span>{{ (user.full_name or user.username or 'U')|first|upper }}</span>
+                {% endif %}
+                <button class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()">
+                    <span>📷</span>
+                </button>
+                <input type="file" id="avatarInput" accept="image/*" style="display: none" onchange="uploadAvatar(this)">
+            </div>
+            <div class="profile-info">
+                <h2 class="profile-name">{{ user.full_name or user.username }}</h2>
+                <p class="profile-role">Premium User</p>
+                <p class="profile-join-date">Member since November 2024</p>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <button class="btn btn-primary" onclick="saveProfile()">
+                <span class="btn-icon">💾</span>
+                Save Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_analyses }}</div>
+                <div class="stat-label">Analyses Completed</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ highest_score }}%</div>
+                <div class="stat-label">Top Score</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-content">
+                <div class="stat-number">+15%</div>
+                <div class="stat-label">Improvement</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-content">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Achievements</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Sections -->
+    <div class="profile-sections">
+        <!-- Personal Information -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3 class="section-title">Personal Information</h3>
+                <button class="section-edit-btn">
+                    <span>✏️</span>
+                </button>
+            </div>
+            <div class="section-content">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Full Name</label>
+                        <input type="text" class="info-input" id="fullName" value="{{ user.full_name or '' }}" placeholder="Enter your full name">
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Username</label>
+                        <div class="info-value">{{ user.username }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Email</label>
+                        <input type="email" class="info-input" id="email" value="{{ user.email or '' }}" placeholder="Enter your email">
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Phone</label>
+                        <input type="tel" class="info-input" id="phone" value="{{ user.phone or '' }}" placeholder="Enter your phone number">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills & Progress -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3 class="section-title">Skills & Progress</h3>
+                <button class="section-edit-btn">
+                    <span>📊</span>
+                </button>
+            </div>
+            <div class="section-content">
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <div class="skill-header">
+                            <span class="skill-name">Confidence</span>
+                            <span class="skill-percentage">85%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-header">
+                            <span class="skill-name">Communication</span>
+                            <span class="skill-percentage">72%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-fill" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-header">
+                            <span class="skill-name">Body Language</span>
+                            <span class="skill-percentage">68%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-fill" style="width: 68%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-header">
+                            <span class="skill-name">Voice Control</span>
+                            <span class="skill-percentage">79%</span>
+                        </div>
+                        <div class="skill-bar">
+                            <div class="skill-fill" style="width: 79%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Achievements -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3 class="section-title">Recent Achievements</h3>
+                <button class="section-view-all-btn">
+                    <span>View All</span>
+                    <span>→</span>
+                </button>
+            </div>
+            <div class="section-content">
+                <div class="achievements-grid">
+                    <div class="achievement-card {% if total_analyses > 0 %}unlocked{% else %}locked{% endif %}">
+                        <div class="achievement-icon">{% if total_analyses > 0 %}🏆{% else %}🔒{% endif %}</div>
+                        <div class="achievement-info">
+                            <div class="achievement-title">First Analysis</div>
+                            <div class="achievement-description">Completed your first interview analysis</div>
+                        </div>
+                    </div>
+                    <div class="achievement-card {% if highest_score >= 90 %}unlocked{% else %}locked{% endif %}">
+                        <div class="achievement-icon">{% if highest_score >= 90 %}🎯{% else %}🔒{% endif %}</div>
+                        <div class="achievement-info">
+                            <div class="achievement-title">Sharp Shooter</div>
+                            <div class="achievement-description">Achieved 90%+ confidence score</div>
+                        </div>
+                    </div>
+                    <div class="achievement-card {% if total_analyses >= 10 %}unlocked{% else %}locked{% endif %}">
+                        <div class="achievement-icon">{% if total_analyses >= 10 %}📈{% else %}🔒{% endif %}</div>
+                        <div class="achievement-info">
+                            <div class="achievement-title">On the Rise</div>
+                            <div class="achievement-description">Completed 10 analyses</div>
+                        </div>
+                    </div>
+                    <div class="achievement-card locked">
+                        <div class="achievement-icon">🔒</div>
+                        <div class="achievement-info">
+                            <div class="achievement-title">Master Interviewer</div>
+                            <div class="achievement-description">Complete 50 analyses</div>
+                            <div class="achievement-progress">{{ total_analyses }}/50 completed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.profile-header {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.profile-avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.profile-avatar {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.avatar-edit-btn {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    border: 3px solid var(--dark-surface);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.avatar-edit-btn:hover {
+    transform: scale(1.1);
+}
+
+.profile-info h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.profile-role {
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.profile-join-date {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.profile-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.profile-section {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--dark-border);
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.section-edit-btn, .section-view-all-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.section-edit-btn:hover, .section-view-all-btn:hover {
+    background: var(--dark-border);
+    color: var(--text-primary);
+}
+
+.info-input {
+    width: 100%;
+    background: var(--dark-bg);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    font-family: inherit;
+    transition: all 0.3s ease;
+}
+
+.info-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+.section-content {
+    padding: 1.5rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.info-value {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.skills-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.skill-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.skill-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.skill-name {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.skill-percentage {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.skill-bar {
+    height: 8px;
+    background: var(--dark-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.skill-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.achievement-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+}
+
+.achievement-card.unlocked {
+    background: rgba(0, 212, 170, 0.05);
+    border-color: rgba(0, 212, 170, 0.2);
+}
+
+.achievement-card.locked {
+    opacity: 0.6;
+}
+
+.achievement-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.achievement-icon {
+    font-size: 2rem;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dark-bg);
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.achievement-info {
+    flex: 1;
+}
+
+.achievement-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.achievement-description {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.achievement-date, .achievement-progress {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+    }
+    
+    .profile-avatar-section {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .achievements-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+<script>
+function saveProfile() {
+    const fullName = document.getElementById('fullName').value;
+    const email = document.getElementById('email').value;
+    
+    fetch('/update-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ full_name: fullName, email: email })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Profile updated successfully!');
+            location.reload();
+        } else {
+            alert('Error updating profile: ' + data.error);
+        }
+    })
+    .catch(err => {
+        console.error('Update error:', err);
+        alert('Failed to update profile');
+    });
+}
+function uploadAvatar(input) {
+    if (input.files && input.files[0]) {
+        const formData = new FormData();
+        formData.append('avatar', input.files[0]);
+        
+        fetch('/update-avatar', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('avatarPreview').style.backgroundImage = `url('${data.avatar_url}')`;
+                document.getElementById('avatarPreview').style.backgroundSize = 'cover';
+                document.getElementById('avatarPreview').innerHTML = `
+                    <button class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()">
+                        <span>📷</span>
+                    </button>
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none" onchange="uploadAvatar(this)">
+                `;
+                alert('Avatar updated successfully!');
+                location.reload();
+            } else {
+                alert('Error uploading avatar: ' + data.error);
+            }
+        })
+        .catch(err => {
+            console.error('Upload error:', err);
+            alert('Failed to upload avatar');
+        });
+    }
+}
+</script>
+{% endblock %}

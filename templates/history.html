@@ -1,0 +1,523 @@
+{% extends "layout.html" %}
+
+{% block title %}Analysis History - Interview Performance Analyzer{% endblock %}
+
+{% block page_title %}Analysis History{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <!-- Stats Summary -->
+    <div class="history-stats">
+        <div class="history-stat-card">
+            <div class="history-stat-icon">📊</div>
+            <div class="history-stat-content">
+                <div class="history-stat-number">{{ history|length }}</div>
+                <div class="history-stat-label">Total Analyses</div>
+            </div>
+        </div>
+        <div class="history-stat-card">
+            <div class="history-stat-icon">🏆</div>
+            <div class="history-stat-content">
+                <div class="history-stat-number">{{ highest_score }}%</div>
+                <div class="history-stat-label">Best Score</div>
+            </div>
+        </div>
+        <div class="history-stat-card">
+            <div class="history-stat-icon">📈</div>
+            <div class="history-stat-content">
+                <div class="history-stat-number">{{ avg_score }}%</div>
+                <div class="history-stat-label">Average Score</div>
+            </div>
+        </div>
+        <div class="history-stat-card">
+            <div class="history-stat-icon">🎯</div>
+            <div class="history-stat-content">
+                <div class="history-stat-number">{{ analyses_this_month }}</div>
+                <div class="history-stat-label">This Month</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="history-filter-bar">
+        <div class="filter-group">
+            <label class="filter-label">Filter by</label>
+            <select class="filter-select" id="filterBy">
+                <option value="all">All Analyses</option>
+                <option value="week">Last 7 Days</option>
+                <option value="month">Last 30 Days</option>
+                <option value="excellent">Excellent (85%+)</option>
+                <option value="good">Good (70-85%)</option>
+                <option value="needs-work">Needs Work (<70%)</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">Sort by</label>
+            <select class="filter-select" id="sortBy">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="score-desc">Highest Score</option>
+                <option value="score-asc">Lowest Score</option>
+            </select>
+        </div>
+        <div class="filter-search">
+            <input type="text" class="search-input" placeholder="Search analyses..." id="searchAnalyses">
+            <span class="search-icon">🔍</span>
+        </div>
+    </div>
+
+    <!-- Analysis List -->
+    <div class="analysis-list">
+        {% if history %}
+            {% for analysis in history %}
+            <div class="analysis-card" data-score="{{ analysis.overall_score }}" data-date="{{ analysis.analysis_date }}">
+                <div class="analysis-score-section">
+                    <div class="analysis-score-ring" data-score="{{ analysis.overall_score }}">
+                        <svg viewBox="0 0 120 120" class="score-ring-svg">
+                            <circle cx="60" cy="60" r="50" class="score-ring-bg"></circle>
+                            <circle cx="60" cy="60" r="50" class="score-ring-progress" 
+                                    style="stroke-dasharray: {{ analysis.overall_score * 3.14 }} 314; stroke: {{ 'var(--success-color)' if analysis.overall_score >= 85 else 'var(--warning-color)' if analysis.overall_score >= 70 else 'var(--danger-color)' }};"></circle>
+                        </svg>
+                        <div class="score-text">{{ analysis.overall_score }}%</div>
+                    </div>
+                    <div class="score-badge {{ 'excellent' if analysis.overall_score >= 85 else 'good' if analysis.overall_score >= 70 else 'needs-work' }}">
+                        {{ 'Excellent' if analysis.overall_score >= 85 else 'Good' if analysis.overall_score >= 70 else 'Needs Work' }}
+                    </div>
+                </div>
+
+                <div class="analysis-details">
+                    <h3 class="analysis-title">Analysis #{{ analysis.id }}</h3>
+                    <p class="analysis-filename">{{ analysis.video_filename }}</p>
+                    <div class="analysis-meta">
+                        <span class="meta-item">
+                            <span class="meta-icon">📅</span>
+                            {{ analysis.analysis_date }}
+                        </span>
+                        <span class="meta-item">
+                            <span class="meta-icon">⏱️</span>
+                            {{ analysis.duration if analysis.duration else 'N/A' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="analysis-actions">
+                    <a href="/results?analysis={{ analysis.id }}" class="btn btn-primary btn-sm">
+                        <span>👁️</span> View Results
+                    </a>
+                    <button class="btn btn-outline btn-sm" onclick="deleteAnalysis({{ analysis.id }})">
+                        <span>🗑️</span> Delete
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Analysis History Yet</h3>
+            <p>Upload or record your first interview video to start tracking your progress.</p>
+            <a href="/dashboard" class="btn btn-primary">
+                <span class="btn-icon">🎬</span>
+                Start New Analysis
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.history-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.history-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.history-stat-card {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.history-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.history-stat-icon {
+    font-size: 2.5rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+}
+
+.history-stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.history-stat-label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.history-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.filter-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.filter-select {
+    padding: 0.5rem 1rem;
+    background: var(--dark-bg);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    min-width: 140px;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.filter-search {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.5rem 1rem 0.5rem 2.5rem;
+    background: var(--dark-bg);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+.analysis-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.analysis-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    transition: all 0.3s ease;
+}
+
+.analysis-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-color);
+}
+
+.analysis-score-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.analysis-score-ring {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.score-ring-svg {
+    width: 80px;
+    height: 80px;
+    transform: rotate(-90deg);
+}
+
+.score-ring-bg {
+    fill: none;
+    stroke: var(--dark-border);
+    stroke-width: 8;
+}
+
+.score-ring-progress {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.5s ease;
+}
+
+.score-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.score-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.score-badge.excellent {
+    background: rgba(0, 212, 170, 0.15);
+    color: var(--success-color);
+}
+
+.score-badge.good {
+    background: rgba(254, 202, 87, 0.15);
+    color: var(--warning-color);
+}
+
+.score-badge.needs-work {
+    background: rgba(255, 107, 107, 0.15);
+    color: var(--danger-color);
+}
+
+.analysis-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.analysis-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.analysis-filename {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.analysis-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.meta-icon {
+    font-size: 0.9rem;
+}
+
+.analysis-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .analysis-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .analysis-score-section {
+        flex-direction: row;
+        align-items: center;
+    }
+    
+    .analysis-actions {
+        flex-direction: row;
+        width: 100%;
+    }
+    
+    .analysis-actions .btn {
+        flex: 1;
+    }
+    
+    .history-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-search {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+// Filter functionality
+document.getElementById('filterBy').addEventListener('change', filterAnalyses);
+document.getElementById('sortBy').addEventListener('change', filterAnalyses);
+document.getElementById('searchAnalyses').addEventListener('input', filterAnalyses);
+
+function filterAnalyses() {
+    const filter = document.getElementById('filterBy').value;
+    const sort = document.getElementById('sortBy').value;
+    const search = document.getElementById('searchAnalyses').value.toLowerCase();
+    
+    const cards = document.querySelectorAll('.analysis-card');
+    
+    cards.forEach(card => {
+        const score = parseInt(card.dataset.score);
+        const date = new Date(card.dataset.date);
+        const title = card.querySelector('.analysis-title').textContent.toLowerCase();
+        const filename = card.querySelector('.analysis-filename').textContent.toLowerCase();
+        
+        let show = true;
+        
+        // Filter by score/category
+        if (filter === 'excellent' && score < 85) show = false;
+        else if (filter === 'good' && (score < 70 || score >= 85)) show = false;
+        else if (filter === 'needs-work' && score >= 70) show = false;
+        else if (filter === 'week') {
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            if (date < weekAgo) show = false;
+        }
+        else if (filter === 'month') {
+            const monthAgo = new Date();
+            monthAgo.setDate(monthAgo.getDate() - 30);
+            if (date < monthAgo) show = false;
+        }
+        
+        // Search filter
+        if (search && !title.includes(search) && !filename.includes(search)) show = false;
+        
+        card.style.display = show ? 'flex' : 'none';
+    });
+    
+    // Sort visible cards
+    const list = document.querySelector('.analysis-list');
+    const visibleCards = Array.from(cards).filter(card => card.style.display !== 'none');
+    
+    visibleCards.sort((a, b) => {
+        const scoreA = parseInt(a.dataset.score);
+        const scoreB = parseInt(b.dataset.score);
+        const dateA = new Date(a.dataset.date);
+        const dateB = new Date(b.dataset.date);
+        
+        switch (sort) {
+            case 'score-desc': return scoreB - scoreA;
+            case 'score-asc': return scoreA - scoreB;
+            case 'date-asc': return dateA - dateB;
+            default: return dateB - dateA;
+        }
+    });
+    
+    visibleCards.forEach(card => list.appendChild(card));
+}
+
+function deleteAnalysis(id) {
+    if (confirm('Are you sure you want to delete this analysis?')) {
+        // Send delete request
+        fetch(`/delete-analysis/${id}`, { method: 'DELETE' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Failed to delete analysis');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to delete analysis');
+            });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results — Interview Performance Analyzer</title>
+    <meta name="description" content="View your AI-powered interview performance analysis results including emotion timeline, confidence scores, and actionable feedback.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+/* ============================================================
+   Interview Performance Analyzer — Global Styles
+   Premium dark theme with glassmorphism and animations
+   ============================================================ */
+
+/* --- CSS Variables --- */
+:root {
+    --bg-dark: #0a0a1a;
+    --bg-card: rgba(255, 255, 255, 0.04);
+    --bg-card-hover: rgba(255, 255, 255, 0.08);
+    --bg-glass: rgba(255, 255, 255, 0.06);
+    --border-glass: rgba(255, 255, 255, 0.1);
+    --border-glass-hover: rgba(255, 255, 255, 0.2);
+
+    --text-primary: #f0f0f5;
+    --text-secondary: #8b8ca0;
+    --text-muted: #5a5b70;
+
+    --accent-primary: #7c5cfc;
+    --accent-secondary: #00d4aa;
+    --accent-gradient: linear-gradient(135deg, #7c5cfc 0%, #00d4aa 100%);
+    --accent-gradient-2: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+
+    --color-happy: #feca57;
+    --color-sad: #54a0ff;
+    --color-angry: #ff6b6b;
+    --color-fear: #a55eea;
+    --color-surprise: #ff9ff3;
+    --color-neutral: #8b8ca0;
+    --color-disgust: #1dd1a1;
+    --color-calm: #48dbfb;
+
+    --confidence-color: #00d4aa;
+    --nervousness-color: #ff6b6b;
+    --engagement-color: #feca57;
+    --stability-color: #54a0ff;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 0 40px rgba(124, 92, 252, 0.15);
+
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family);
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* --- Animated Background --- */
+.bg-gradient {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+        radial-gradient(ellipse at 20% 20%, rgba(124, 92, 252, 0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(255, 107, 107, 0.05) 0%, transparent 70%);
+    z-index: -2;
+    animation: bgPulse 15s ease-in-out infinite;
+}
+
+@keyframes bgPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.bg-particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* --- Navbar --- */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10, 10, 26, 0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-glass);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.brand-icon {
+    font-size: 28px;
+}
+
+.brand-text {
+    font-size: 22px;
+    font-weight: 700;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.nav-links {
+    display: flex;
+    gap: 8px;
+}
+
+.nav-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--text-primary);
+    background: var(--bg-card-hover);
+}
+
+/* --- Hero Section --- */
+.hero {
+    text-align: center;
+    padding: 80px 40px 40px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    background: rgba(124, 92, 252, 0.15);
+    border: 1px solid rgba(124, 92, 252, 0.3);
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-primary);
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+}
+
+.hero-title {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+}
+
+.gradient-text {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 17px;
+    color: var(--text-secondary);
+    max-width: 620px;
+    margin: 0 auto 30px;
+    line-height: 1.7;
+}
+
+/* Model Status */
+.model-status {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: var(--transition);
+}
+
+.status-dot.ready {
+    background: var(--accent-secondary);
+    box-shadow: 0 0 8px var(--accent-secondary);
+}
+
+.status-dot.missing {
+    background: var(--nervousness-color);
+    box-shadow: 0 0 8px var(--nervousness-color);
+}
+
+/* --- Features Grid --- */
+.features-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 40px 60px;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-glass-hover);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow);
+}
+
+.feature-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+}
+
+.feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* --- Upload Section --- */
+.upload-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+.section-title {
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 15px;
+    margin-bottom: 40px;
+}
+
+.upload-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+}
+
+.upload-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-xl);
+    padding: 36px 32px;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.upload-card:hover {
+    border-color: var(--border-glass-hover);
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.upload-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.upload-card p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.upload-formats {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+/* Dropzone */
+.upload-dropzone {
+    border: 2px dashed var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 40px 24px;
+    margin-bottom: 20px;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.dragover {
+    border-color: var(--accent-primary);
+    background: rgba(124, 92, 252, 0.05);
+}
+
+.dropzone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.dropzone-icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
+.dropzone-content p {
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.dropzone-content span {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.file-selected {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+}
+
+.file-icon {
+    font-size: 32px;
+}
+
+.file-info {
+    flex: 1;
+    text-align: left;
+}
+
+.file-name {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.file-size {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.btn-remove {
+    background: rgba(255, 107, 107, 0.15);
+    border: none;
+    color: var(--color-angry);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    transition: var(--transition);
+}
+
+.btn-remove:hover {
+    background: rgba(255, 107, 107, 0.3);
+}
+
+/* Webcam */
+.webcam-container {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #111;
+    aspect-ratio: 16/9;
+    margin-bottom: 20px;
+}
+
+#webcamPreview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.webcam-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.recording-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.recording-timer {
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    padding: 4px 16px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 50px;
+    font-variant-numeric: tabular-nums;
+}
+
+.recording-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+/* --- Buttons --- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border-radius: var(--radius-md);
+    font-family: var(--font-family);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--accent-gradient);
+    color: white;
+    box-shadow: 0 4px 20px rgba(124, 92, 252, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(124, 92, 252, 0.45);
+}
+
+.btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+}
+
+.btn-outline:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-glass-hover);
+}
+
+.btn-lg {
+    padding: 14px 36px;
+    font-size: 16px;
+    border-radius: var(--radius-lg);
+    width: 100%;
+}
+
+.btn-record {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-record:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.btn-record-start {
+    background: var(--color-angry);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+}
+
+.record-dot {
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+    animation: recordPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes recordPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.btn-record-stop {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    font-family: var(--font-family);
+    font-weight: 600;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.btn-record-stop:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* --- Processing Modal --- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 26, 0.92);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    text-align: center;
+    max-width: 480px;
+    padding: 48px 40px;
+}
+
+.processing-animation {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 28px;
+}
+
+.spinner {
+    width: 80px;
+    height: 80px;
+    border: 3px solid var(--border-glass);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.pulse-ring {
+    position: absolute;
+    inset: -8px;
+    border: 2px solid var(--accent-primary);
+    border-radius: 50%;
+    animation: pulseRing 2s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+    0% { transform: scale(0.9); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0; }
+    100% { transform: scale(0.9); opacity: 0.5; }
+}
+
+.processing-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.processing-subtitle {
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--bg-card);
+    border-radius: 3px;
+    margin-bottom: 32px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--accent-gradient);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.5s ease;
+}
+
+.processing-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.step.active {
+    background: rgba(124, 92, 252, 0.1);
+    color: var(--text-primary);
+    border: 1px solid rgba(124, 92, 252, 0.3);
+}
+
+.step.done {
+    background: rgba(0, 212, 170, 0.1);
+    color: var(--accent-secondary);
+    border: 1px solid rgba(0, 212, 170, 0.2);
+}
+
+.step-icon {
+    font-size: 18px;
+}
+
+/* === RESULTS PAGE === */
+
+/* Dashboard */
+.dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.dashboard-title {
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.dashboard-subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* Overall Score Card */
+.overall-score-card {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-xl);
+    padding: 36px 40px;
+    margin-bottom: 28px;
+}
+
+.overall-score-circle {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.score-ring {
+    width: 120px;
+    height: 120px;
+    transform: rotate(-90deg);
+}
+
+.ring-bg {
+    fill: none;
+    stroke: var(--bg-card);
+    stroke-width: 8;
+}
+
+.ring-fill {
+    fill: none;
+    stroke: url(#scoreGradient);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 339.292;
+    stroke-dashoffset: 339.292;
+    transition: stroke-dashoffset 1.5s ease;
+}
+
+.score-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    font-size: 36px;
+    font-weight: 800;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.score-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, 50%);
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.overall-summary {
+    flex: 1;
+}
+
+.summary-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+}
+
+/* Score Cards Grid */
+.scores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 36px;
+}
+
+.score-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    transition: var(--transition);
+}
+
+.score-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow);
+}
+
+.score-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.score-card-icon {
+    font-size: 24px;
+}
+
+.score-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.score-card-value {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.confidence-card .score-card-value { color: var(--confidence-color); }
+.nervousness-card .score-card-value { color: var(--nervousness-color); }
+.engagement-card .score-card-value { color: var(--engagement-color); }
+.stability-card .score-card-value { color: var(--stability-color); }
+
+.score-bar {
+    height: 6px;
+    background: var(--bg-card);
+    border-radius: 3px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 1.5s ease;
+}
+
+.confidence-fill { background: var(--confidence-color); }
+.nervousness-fill { background: var(--nervousness-color); }
+.engagement-fill { background: var(--engagement-color); }
+.stability-fill { background: var(--stability-color); }
+
+.score-card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* Charts */
+.charts-section {
+    margin-bottom: 36px;
+}
+
+.chart-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 20px;
+}
+
+.chart-full-width {
+    width: 100%;
+}
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.chart-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.chart-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+.chart-square {
+    height: 280px;
+}
+
+/* Feedback Section */
+.feedback-section {
+    margin-bottom: 36px;
+}
+
+.feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.feedback-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+}
+
+.strengths-card {
+    border-left: 3px solid var(--accent-secondary);
+}
+
+.improvements-card {
+    border-left: 3px solid var(--engagement-color);
+}
+
+.tips-card {
+    border-left: 3px solid var(--accent-primary);
+}
+
+.feedback-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.feedback-icon {
+    font-size: 24px;
+}
+
+.feedback-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.feedback-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feedback-list li {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding-left: 16px;
+    position: relative;
+}
+
+.feedback-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+}
+
+/* Timeline Table */
+.timeline-section {
+    margin-bottom: 60px;
+}
+
+.timeline-table-wrapper {
+    overflow-x: auto;
+    margin-top: 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-glass);
+}
+
+.timeline-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.timeline-table th {
+    background: var(--bg-glass);
+    padding: 14px 20px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.timeline-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.timeline-table tr:hover td {
+    background: var(--bg-card);
+}
+
+.emotion-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.emotion-badge.happy { background: rgba(254, 202, 87, 0.15); color: var(--color-happy); }
+.emotion-badge.sad { background: rgba(84, 160, 255, 0.15); color: var(--color-sad); }
+.emotion-badge.angry { background: rgba(255, 107, 107, 0.15); color: var(--color-angry); }
+.emotion-badge.fearful, .emotion-badge.fear { background: rgba(165, 94, 234, 0.15); color: var(--color-fear); }
+.emotion-badge.surprised, .emotion-badge.surprise { background: rgba(255, 159, 243, 0.15); color: var(--color-surprise); }
+.emotion-badge.neutral { background: rgba(139, 140, 160, 0.15); color: var(--color-neutral); }
+.emotion-badge.disgust { background: rgba(29, 209, 161, 0.15); color: var(--color-disgust); }
+.emotion-badge.calm { background: rgba(72, 219, 251, 0.15); color: var(--color-calm); }
+.emotion-badge.unknown { background: var(--bg-card); color: var(--text-muted); }
+
+.agreement-badge {
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.agreement-badge.agree {
+    background: rgba(0, 212, 170, 0.15);
+    color: var(--accent-secondary);
+}
+
+.agreement-badge.disagree {
+    background: rgba(255, 107, 107, 0.1);
+    color: var(--text-muted);
+}
+
+/* No Results */
+.no-results {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+    padding: 40px;
+}
+
+.no-results-content {
+    text-align: center;
+    max-width: 400px;
+}
+
+.no-results-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+}
+
+.no-results-content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.no-results-content p {
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+}
+
+/* --- Footer --- */
+.footer {
+    text-align: center;
+    padding: 32px 40px;
+    border-top: 1px solid var(--border-glass);
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.footer-tech {
+    margin-top: 6px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 12px 20px;
+    }
+
+    .hero {
+        padding: 48px 20px 20px;
+    }
+
+    .features-section,
+    .upload-section,
+    .dashboard {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .upload-options {
+        grid-template-columns: 1fr;
+    }
+
+    .charts-row {
+        grid-template-columns: 1fr;
+    }
+
+    .overall-score-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .scores-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .feedback-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .scores-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .model-status {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+</style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body class="results-page">
+    <!-- Background -->
+    <div class="bg-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="brand-icon">🎭</span>
+            <span class="brand-text">InterviewAI</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link">Home</a>
+            <a href="#" class="nav-link active">Results</a>
+        </div>
+    </nav>
+
+    <!-- No Results State -->
+    <div class="no-results" id="noResults">
+        <div class="no-results-content">
+            <div class="no-results-icon">📊</div>
+            <h2>No Analysis Results Yet</h2>
+            <p>Upload or record an interview video to see your analysis results here.</p>
+            <a href="#" class="btn btn-primary btn-lg">
+                <span class="btn-text">Start Analysis</span>
+                <span class="btn-icon">→</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Results Dashboard -->
+    <div class="dashboard" id="dashboard" style="display:none;">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="dashboard-header-content">
+                <h1 class="dashboard-title">Interview Analysis Results</h1>
+                <p class="dashboard-subtitle" id="videoInfoText">Analysis complete</p>
+            </div>
+            <div class="dashboard-actions">
+                <a href="#" class="btn btn-outline">New Analysis</a>
+            </div>
+        </div>
+
+        <!-- Overall Score Card -->
+        <div class="overall-score-card" id="overallScoreCard">
+            <div class="overall-score-circle">
+                <svg viewBox="0 0 120 120" class="score-ring">
+                    <circle cx="60" cy="60" r="54" class="ring-bg"></circle>
+                    <circle cx="60" cy="60" r="54" class="ring-fill" id="overallRing"></circle>
+                </svg>
+                <div class="score-value" id="overallScoreValue">0</div>
+                <div class="score-label">Overall</div>
+            </div>
+            <div class="overall-summary" id="overallSummary">
+                <p class="summary-text" id="summaryText"></p>
+            </div>
+        </div>
+
+        <!-- Score Cards Grid -->
+        <div class="scores-grid">
+            <div class="score-card confidence-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">💪</span>
+                    <span class="score-card-title">Confidence</span>
+                </div>
+                <div class="score-card-value" id="confidenceScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill confidence-fill" id="confidenceFill"></div>
+                </div>
+                <p class="score-card-desc">How self-assured you appear through expressions and voice</p>
+            </div>
+
+            <div class="score-card nervousness-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">😰</span>
+                    <span class="score-card-title">Nervousness</span>
+                </div>
+                <div class="score-card-value" id="nervousnessScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill nervousness-fill" id="nervousnessFill"></div>
+                </div>
+                <p class="score-card-desc">Level of anxiety or stress detected (lower is better)</p>
+            </div>
+
+            <div class="score-card engagement-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">🔥</span>
+                    <span class="score-card-title">Engagement</span>
+                </div>
+                <div class="score-card-value" id="engagementScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill engagement-fill" id="engagementFill"></div>
+                </div>
+                <p class="score-card-desc">How emotionally expressive and involved you appear</p>
+            </div>
+
+            <div class="score-card stability-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">⚖️</span>
+                    <span class="score-card-title">Stability</span>
+                </div>
+                <div class="score-card-value" id="stabilityScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill stability-fill" id="stabilityFill"></div>
+                </div>
+                <p class="score-card-desc">Consistency of your emotional state throughout the interview</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <!-- Emotion Timeline -->
+            <div class="chart-card chart-full-width">
+                <h3 class="chart-title">Emotion Timeline</h3>
+                <p class="chart-subtitle">How your emotions changed over time (face + speech fused)</p>
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Face vs Speech Distribution -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">Facial Emotions</h3>
+                    <p class="chart-subtitle">Distribution of detected facial expressions</p>
+                    <div class="chart-container chart-square">
+                        <canvas id="faceChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Speech Emotions</h3>
+                    <p class="chart-subtitle">Distribution of detected vocal emotions</p>
+                    <div class="chart-container chart-square">
+                        <canvas id="speechChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Face vs Speech Comparison -->
+            <div class="chart-card chart-full-width">
+                <h3 class="chart-title">Face vs Speech Comparison</h3>
+                <p class="chart-subtitle">Side-by-side comparison of both modalities</p>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div class="feedback-section">
+            <h2 class="section-title">Actionable Feedback</h2>
+
+            <div class="feedback-grid">
+                <!-- Strengths -->
+                <div class="feedback-card strengths-card">
+                    <div class="feedback-header">
+                        <span class="feedback-icon">🌟</span>
+                        <h3>Strengths</h3>
+                    </div>
+                    <ul class="feedback-list" id="strengthsList"></ul>
+                </div>
+
+                <!-- Areas for Improvement -->
+                <div class="feedback-card improvements-card">
+                    <div class="feedback-header">
+                        <span class="feedback-icon">📈</span>
+                        <h3>Areas for Improvement</h3>
+                    </div>
+                    <ul class="feedback-list" id="improvementsList"></ul>
+                </div>
+
+                <!-- Tips -->
+                <div class="feedback-card tips-card">
+                    <div class="feedback-header">
+                        <span class="feedback-icon">💡</span>
+                        <h3>Pro Tips</h3>
+                    </div>
+                    <ul class="feedback-list" id="tipsList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Timeline -->
+        <div class="timeline-section">
+            <h2 class="section-title">Detailed Emotion Timeline</h2>
+            <div class="timeline-table-wrapper">
+                <table class="timeline-table" id="timelineTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Face Emotion</th>
+                            <th>Speech Emotion</th>
+                            <th>Fused Result</th>
+                            <th>Agreement</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timelineBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Multimodal Interview Performance Analyzer — Built with AI 🧠</p>
+        <p class="footer-tech">MediaPipe • ONNX Runtime • librosa • scikit-learn • Flask</p>
+    </footer>
+
+    
+
+<script>
+// INJECT FAKE DATA FOR SCREENSHOT
+const fakeData = {
+    confidence_score: 88,
+    nervousness_index: 12, // Fixed scoring key
+    engagement_score: 94,
+    emotional_stability: 80, // Fixed scoring key
+    video_info: { duration: 45.2, fps: 30, width: 640, height: 480 },
+    face_analysis: { summary: { distribution: { happy: 60, neutral: 20, surprise: 10, calm: 10 } } },
+    speech_analysis: { summary: { distribution: { happy: 50, calm: 30, neutral: 20 } } },
+    fusion: { 
+        scores: { confidence_score: 88, nervousness_index: 12, engagement_score: 94, emotional_stability: 80 },
+        aligned_timeline: [
+            { time_start: 0, time_end: 5, face_emotion: {emotion:'neutral'}, speech_emotion: {emotion:'calm'}, fused_emotion: {emotion:'calm', agreement:true} },
+            { time_start: 5, time_end: 10, face_emotion: {emotion:'happy'}, speech_emotion: {emotion:'happy'}, fused_emotion: {emotion:'happy', agreement:true} },
+            { time_start: 10, time_end: 15, face_emotion: {emotion:'happy'}, speech_emotion: {emotion:'happy'}, fused_emotion: {emotion:'happy', agreement:true} }
+        ],
+        feedback: {
+            overall_summary: "Strong performance! You displayed excellent confidence and maintained composure.",
+            strengths: ["Excellent sustained positive expressions", "Confident vocal energy"],
+            improvements: ["None detected"],
+            tips: ["Try varying your vocal pitch slightly during technical answers to maintain peak interest."]
+        } 
+    }
+};
+
+// Force data into session storage
+sessionStorage.setItem('analysisResults', JSON.stringify(fakeData));
+
+/**
+ * Interview Performance Analyzer — Results Dashboard JavaScript
+ * Renders charts, scores, feedback, and timeline from analysis data.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    const data = sessionStorage.getItem('analysisResults');
+
+    if (!data) {
+        document.getElementById('noResults').style.display = 'flex';
+        return;
+    }
+
+    const results = JSON.parse(data);
+
+    document.getElementById('noResults').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+
+    renderDashboard(results);
+});
+
+// ============================================================
+// Main Render
+// ============================================================
+function renderDashboard(data) {
+    renderVideoInfo(data.video_info);
+    renderOverallScore(data.fusion.scores);
+    renderScoreCards(data.fusion.scores);
+    renderTimelineChart(data.fusion.aligned_timeline);
+    renderFaceChart(data.face_analysis.summary);
+    renderSpeechChart(data.speech_analysis.summary);
+    renderComparisonChart(data.face_analysis.summary, data.speech_analysis.summary);
+    renderFeedback(data.fusion.feedback);
+    renderTimeline(data.fusion.aligned_timeline);
+}
+
+// ============================================================
+// Video Info
+// ============================================================
+function renderVideoInfo(info) {
+    if (!info) return;
+    const duration = info.duration ? info.duration.toFixed(1) : '?';
+    const fps = info.fps ? info.fps.toFixed(0) : '?';
+    document.getElementById('videoInfoText').textContent =
+        `Duration: ${duration}s • ${fps} FPS • ${info.width}×${info.height}`;
+}
+
+// ============================================================
+// Overall Score
+// ============================================================
+function renderOverallScore(scores) {
+    const value = scores.overall_score || 0;
+
+    // Animate number
+    animateNumber('overallScoreValue', value);
+
+    // Animate ring
+    const ring = document.getElementById('overallRing');
+    if (ring) {
+        const circumference = 2 * Math.PI * 54; // r=54
+        const offset = circumference - (value / 100) * circumference;
+
+        // Add gradient definition
+        const svg = ring.closest('svg');
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+        gradient.setAttribute('id', 'scoreGradient');
+        gradient.setAttribute('x1', '0%');
+        gradient.setAttribute('y1', '0%');
+        gradient.setAttribute('x2', '100%');
+        gradient.setAttribute('y2', '100%');
+
+        const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop1.setAttribute('offset', '0%');
+        stop1.setAttribute('stop-color', '#7c5cfc');
+
+        const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop2.setAttribute('offset', '100%');
+        stop2.setAttribute('stop-color', '#00d4aa');
+
+        gradient.appendChild(stop1);
+        gradient.appendChild(stop2);
+        defs.appendChild(gradient);
+        svg.insertBefore(defs, svg.firstChild);
+
+        ring.style.stroke = 'url(#scoreGradient)';
+        setTimeout(() => {
+            ring.style.strokeDashoffset = offset;
+        }, 200);
+    }
+
+    // Summary text
+    const summaryEl = document.getElementById('summaryText');
+    if (summaryEl && window.analysisData) {
+        summaryEl.textContent = window.analysisData.fusion.feedback.overall_summary || '';
+    }
+}
+
+// ============================================================
+// Score Cards
+// ============================================================
+function renderScoreCards(scores) {
+    // Confidence
+    animateNumber('confidenceScore', scores.confidence_score || 0);
+    animateBar('confidenceFill', scores.confidence_score || 0);
+
+    // Nervousness
+    animateNumber('nervousnessScore', scores.nervousness_index || 0);
+    animateBar('nervousnessFill', scores.nervousness_index || 0);
+
+    // Engagement
+    animateNumber('engagementScore', scores.engagement_score || 0);
+    animateBar('engagementFill', scores.engagement_score || 0);
+
+    // Stability
+    animateNumber('stabilityScore', scores.emotional_stability || 0);
+    animateBar('stabilityFill', scores.emotional_stability || 0);
+}
+
+function animateNumber(elementId, target) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    let current = 0;
+    const step = target / 40;
+    const interval = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(interval);
+        }
+        el.textContent = Math.round(current);
+    }, 30);
+}
+
+function animateBar(elementId, percentage) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    setTimeout(() => {
+        el.style.width = percentage + '%';
+    }, 300);
+}
+
+// ============================================================
+// Emotion Colors Mapping
+// ============================================================
+const EMOTION_COLORS = {
+    angry: '#ff6b6b',
+    disgust: '#1dd1a1',
+    fear: '#a55eea',
+    fearful: '#a55eea',
+    happy: '#feca57',
+    neutral: '#8b8ca0',
+    sad: '#54a0ff',
+    surprise: '#ff9ff3',
+    surprised: '#ff9ff3',
+    calm: '#48dbfb',
+    unknown: '#5a5b70'
+};
+
+function getEmotionColor(emotion) {
+    return EMOTION_COLORS[emotion] || '#8b8ca0';
+}
+
+// ============================================================
+// Timeline Chart
+// ============================================================
+function renderTimelineChart(timeline) {
+    const ctx = document.getElementById('timelineChart');
+    if (!ctx || !timeline || timeline.length === 0) return;
+
+    // Map emotions to numeric values for the y-axis
+    const emotionMap = {
+        happy: 7, calm: 6, neutral: 5, surprised: 4,
+        sad: 3, fearful: 2, angry: 1, disgust: 0, unknown: -1
+    };
+
+    const labels = timeline.map(t => `${t.time_start}s`);
+    const faceData = timeline.map(t => emotionMap[t.face_emotion?.emotion] ?? null);
+    const speechData = timeline.map(t => emotionMap[t.speech_emotion?.emotion] ?? null);
+    const fusedData = timeline.map(t => emotionMap[t.fused_emotion?.emotion] ?? null);
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Fused Emotion',
+                    data: fusedData,
+                    borderColor: '#7c5cfc',
+                    backgroundColor: 'rgba(124, 92, 252, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#7c5cfc'
+                },
+                {
+                    label: 'Face Emotion',
+                    data: faceData,
+                    borderColor: '#00d4aa',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#00d4aa'
+                },
+                {
+                    label: 'Speech Emotion',
+                    data: speechData,
+                    borderColor: '#feca57',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#feca57'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#8b8ca0', font: { family: 'Inter' } }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#5a5b70', font: { family: 'Inter', size: 11 } }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: {
+                        color: '#5a5b70',
+                        font: { family: 'Inter', size: 11 },
+                        callback: (val) => {
+                            const labels = ['disgust', 'angry', 'fearful', 'sad', 'surprised', 'neutral', 'calm', 'happy'];
+                            return labels[val] || '';
+                        },
+                        stepSize: 1
+                    },
+                    min: -0.5,
+                    max: 7.5
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// Face Emotion Doughnut Chart
+// ============================================================
+function renderFaceChart(summary) {
+    const ctx = document.getElementById('faceChart');
+    if (!ctx || !summary || !summary.distribution) return;
+
+    const dist = summary.distribution;
+    const labels = Object.keys(dist);
+    const values = Object.values(dist);
+    const colors = labels.map(l => getEmotionColor(l));
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+            datasets: [{
+                data: values,
+                backgroundColor: colors,
+                borderColor: 'rgba(10, 10, 26, 0.8)',
+                borderWidth: 3,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#8b8ca0',
+                        font: { family: 'Inter', size: 11 },
+                        padding: 12,
+                        usePointStyle: true,
+                        pointStyleWidth: 8
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// Speech Emotion Doughnut Chart
+// ============================================================
+function renderSpeechChart(summary) {
+    const ctx = document.getElementById('speechChart');
+    if (!ctx || !summary || !summary.distribution) return;
+
+    const dist = summary.distribution;
+    const labels = Object.keys(dist);
+    const values = Object.values(dist);
+    const colors = labels.map(l => getEmotionColor(l));
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+            datasets: [{
+                data: values,
+                backgroundColor: colors,
+                borderColor: 'rgba(10, 10, 26, 0.8)',
+                borderWidth: 3,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#8b8ca0',
+                        font: { family: 'Inter', size: 11 },
+                        padding: 12,
+                        usePointStyle: true,
+                        pointStyleWidth: 8
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// Comparison Bar Chart
+// ============================================================
+function renderComparisonChart(faceSummary, speechSummary) {
+    const ctx = document.getElementById('comparisonChart');
+    if (!ctx) return;
+
+    const faceDist = faceSummary?.distribution || {};
+    const speechDist = speechSummary?.distribution || {};
+
+    // Get all unique emotions
+    const allEmotions = [...new Set([...Object.keys(faceDist), ...Object.keys(speechDist)])];
+    allEmotions.sort();
+
+    const faceValues = allEmotions.map(e => faceDist[e] || 0);
+    const speechValues = allEmotions.map(e => speechDist[e] || 0);
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: allEmotions.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+            datasets: [
+                {
+                    label: 'Face',
+                    data: faceValues,
+                    backgroundColor: 'rgba(0, 212, 170, 0.7)',
+                    borderColor: '#00d4aa',
+                    borderWidth: 1,
+                    borderRadius: 6
+                },
+                {
+                    label: 'Speech',
+                    data: speechValues,
+                    backgroundColor: 'rgba(254, 202, 87, 0.7)',
+                    borderColor: '#feca57',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#8b8ca0', font: { family: 'Inter' } }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#5a5b70', font: { family: 'Inter', size: 11 } }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: {
+                        color: '#5a5b70',
+                        font: { family: 'Inter', size: 11 },
+                        callback: (v) => v + '%'
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ============================================================
+// Feedback
+// ============================================================
+function renderFeedback(feedback) {
+    if (!feedback) return;
+
+    const strengthsList = document.getElementById('strengthsList');
+    const improvementsList = document.getElementById('improvementsList');
+    const tipsList = document.getElementById('tipsList');
+
+    if (strengthsList && feedback.strengths) {
+        feedback.strengths.forEach(s => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            strengthsList.appendChild(li);
+        });
+        if (feedback.strengths.length === 0) {
+            strengthsList.innerHTML = '<li>Analyze a video to see your strengths</li>';
+        }
+    }
+
+    if (improvementsList && feedback.improvements) {
+        feedback.improvements.forEach(s => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            improvementsList.appendChild(li);
+        });
+        if (feedback.improvements.length === 0) {
+            improvementsList.innerHTML = '<li>No major areas for improvement detected!</li>';
+        }
+    }
+
+    if (tipsList && feedback.tips) {
+        feedback.tips.forEach(s => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            tipsList.appendChild(li);
+        });
+        if (feedback.tips.length === 0) {
+            tipsList.innerHTML = '<li>Keep up the great work!</li>';
+        }
+    }
+
+    // Overall summary
+    const summaryEl = document.getElementById('summaryText');
+    if (summaryEl && feedback.overall_summary) {
+        summaryEl.textContent = feedback.overall_summary;
+    }
+}
+
+// ============================================================
+// Detailed Timeline Table
+// ============================================================
+function renderTimeline(timeline) {
+    const tbody = document.getElementById('timelineBody');
+    if (!tbody || !timeline) return;
+
+    timeline.forEach(item => {
+        const row = document.createElement('tr');
+
+        const faceEmotion = item.face_emotion?.emotion || 'unknown';
+        const speechEmotion = item.speech_emotion?.emotion || 'unknown';
+        const fusedEmotion = item.fused_emotion?.emotion || 'unknown';
+        const agreement = item.fused_emotion?.agreement;
+
+        row.innerHTML = `
+            <td>${item.time_start}s — ${item.time_end}s</td>
+            <td><span class="emotion-badge ${faceEmotion}">${capitalize(faceEmotion)}</span></td>
+            <td><span class="emotion-badge ${speechEmotion}">${capitalize(speechEmotion)}</span></td>
+            <td><span class="emotion-badge ${fusedEmotion}">${capitalize(fusedEmotion)}</span></td>
+            <td><span class="agreement-badge ${agreement ? 'agree' : 'disagree'}">${agreement ? '✓ Agree' : '✗ Differ'}</span></td>
+        `;
+
+        tbody.appendChild(row);
+    });
+}
+
+function capitalize(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+</script>
+
+</body>
+</html>

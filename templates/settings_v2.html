@@ -1,0 +1,537 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings - Interview Performance Analyzer{% endblock %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <!-- Account Settings -->
+    <div class="settings-section">
+        <div class="section-header">
+            <h3 class="section-title">Account Settings</h3>
+            <p class="section-subtitle">Manage your account preferences and security</p>
+        </div>
+        <div class="settings-grid">
+            <div class="setting-item">
+                <label class="setting-label">Username</label>
+                <div class="setting-control">
+                    <input type="text" class="setting-input" value="{{ user.username }}" disabled>
+                    <small class="setting-help">Username cannot be changed</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Email</label>
+                <div class="setting-control">
+                    <input type="email" class="setting-input" value="{{ user.email or '' }}" disabled>
+                    <small class="setting-help">Contact support to change email</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Password</label>
+                <div class="setting-control">
+                    <input type="password" class="setting-input" placeholder="•••••••" disabled>
+                    <button class="btn btn-outline btn-sm">Change Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appearance Settings -->
+    <div class="settings-section">
+        <div class="section-header">
+            <h3 class="section-title">Appearance</h3>
+            <p class="section-subtitle">Customize your dashboard experience</p>
+        </div>
+        <div class="settings-grid">
+            <div class="setting-item">
+                <label class="setting-label">Theme</label>
+                <div class="setting-control">
+                    <select class="setting-select" id="themeSelect">
+                        <option value="dark" {{ 'selected' if settings and settings.theme == 'dark' }}>Dark Mode</option>
+                        <option value="light" {{ 'selected' if settings and settings.theme == 'light' }}>Light Mode</option>
+                        <option value="auto" {{ 'selected' if settings and settings.theme == 'auto' }}>Auto (System)</option>
+                    </select>
+                    <small class="setting-help">Choose your preferred theme</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Language</label>
+                <div class="setting-control">
+                    <select class="setting-select">
+                        <option value="en" selected>English</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="de">Deutsch</option>
+                        <option value="zh">中文</option>
+                    </select>
+                    <small class="setting-help">More languages coming soon</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Settings -->
+    <div class="settings-section">
+        <div class="section-header">
+            <h3 class="section-title">Notifications</h3>
+            <p class="section-subtitle">Control how and when you receive updates</p>
+        </div>
+        <div class="settings-grid">
+            <div class="setting-item">
+                <label class="setting-label">Email Notifications</label>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" id="emailNotifications" 
+                               {{ 'checked' if settings and settings.email_notifications else '' }}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <small class="setting-help">Receive analysis completion emails</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Browser Notifications</label>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" id="browserNotifications">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <small class="setting-help">Desktop notifications for new analyses</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Settings -->
+    <div class="settings-section">
+        <div class="section-header">
+            <h3 class="section-title">Privacy & Security</h3>
+            <p class="section-subtitle">Control your data and privacy preferences</p>
+        </div>
+        <div class="settings-grid">
+            <div class="setting-item">
+                <label class="setting-label">Auto-Save Analyses</label>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" id="autoSave" 
+                               {{ 'checked' if settings and settings.auto_save else '' }}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <small class="setting-help">Automatically save all analysis results</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Privacy Mode</label>
+                <div class="setting-control">
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="toggle-input" id="privacyMode" 
+                               {{ 'checked' if settings and settings.privacy_mode else '' }}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <small class="setting-help">Hide sensitive information in results</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Data Export</label>
+                <div class="setting-control">
+                    <button class="btn btn-outline btn-sm" onclick="exportData()">
+                        <span class="btn-icon">📥</span>
+                        Export All Data
+                    </button>
+                    <small class="setting-help">Download your analysis history</small>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label class="setting-label">Delete Account</label>
+                <div class="setting-control">
+                    <button class="btn btn-danger btn-sm" onclick="deleteAccount()">
+                        <span class="btn-icon">🗑️</span>
+                        Delete Account
+                    </button>
+                    <small class="setting-help">Permanently delete all your data</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Button -->
+    <div class="settings-actions">
+        <button class="btn btn-primary btn-lg" onclick="saveSettings()">
+            <span class="btn-icon">💾</span>
+            Save Settings
+        </button>
+        <button class="btn btn-outline btn-lg" onclick="resetSettings()">
+            <span class="btn-icon">🔄</span>
+            Reset to Defaults
+        </button>
+    </div>
+</div>
+
+<style>
+.settings-container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.settings-section {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.section-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--dark-border);
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.section-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.setting-label {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.setting-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.setting-input, .setting-select {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: var(--dark-bg);
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.setting-input:focus, .setting-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.setting-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.setting-help {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    display: block;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 32px;
+}
+
+.toggle-input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--dark-border);
+    transition: 0.4s;
+    border-radius: 32px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 24px;
+    width: 24px;
+    left: 4px;
+    bottom: 4px;
+    background-color: var(--dark-bg);
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+.toggle-input:checked + .toggle-slider {
+    background-color: var(--primary-color);
+}
+
+.toggle-input:checked + .toggle-slider:before {
+    transform: translateX(24px);
+}
+
+.settings-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    padding: 2rem;
+    border-top: 1px solid var(--dark-border);
+}
+
+@media (max-width: 768px) {
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .setting-control {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+}
+</style>
+
+<script>
+// Settings functionality
+document.addEventListener('DOMContentLoaded', () => {
+    loadSettings();
+    initSettingsHandlers();
+});
+
+function loadSettings() {
+    // Load saved settings from localStorage
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const themeSelect = document.getElementById('themeSelect');
+    if (themeSelect) {
+        themeSelect.value = savedTheme;
+    }
+}
+
+function initSettingsHandlers() {
+    // Theme change handler
+    const themeSelect = document.getElementById('themeSelect');
+    if (themeSelect) {
+        themeSelect.addEventListener('change', (e) => {
+            document.body.setAttribute('data-theme', e.target.value);
+            localStorage.setItem('theme', e.target.value);
+            updateThemeIcon(e.target.value);
+        });
+    }
+    
+    // Toggle switches
+    initToggleSwitch('emailNotifications', 'email_notifications');
+    initToggleSwitch('autoSave', 'auto_save');
+    initToggleSwitch('privacyMode', 'privacy_mode');
+}
+
+function initToggleSwitch(checkboxId, settingKey) {
+    const checkbox = document.getElementById(checkboxId);
+    if (checkbox) {
+        checkbox.addEventListener('change', (e) => {
+            updateSetting(settingKey, e.target.checked);
+        });
+    }
+}
+
+function updateSetting(key, value) {
+    fetch('/update-settings', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ [key]: value })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Settings saved successfully!', 'success');
+        } else {
+            showNotification('Failed to save settings', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Settings save error:', error);
+        showNotification('Failed to save settings', 'error');
+    });
+}
+
+function saveSettings() {
+    const settings = collectSettings();
+    fetch('/update-settings', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('All settings saved successfully!', 'success');
+        } else {
+            showNotification('Failed to save settings', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Settings save error:', error);
+        showNotification('Failed to save settings', 'error');
+    });
+}
+
+function collectSettings() {
+    return {
+        theme: document.getElementById('themeSelect').value,
+        email_notifications: document.getElementById('emailNotifications').checked,
+        auto_save: document.getElementById('autoSave').checked,
+        privacy_mode: document.getElementById('privacyMode').checked
+    };
+}
+
+function resetSettings() {
+    if (confirm('Are you sure you want to reset all settings to default values?')) {
+        // Reset form values
+        document.getElementById('themeSelect').value = 'dark';
+        document.getElementById('emailNotifications').checked = true;
+        document.getElementById('autoSave').checked = true;
+        document.getElementById('privacyMode').checked = false;
+        
+        // Update localStorage
+        localStorage.setItem('theme', 'dark');
+        updateThemeIcon('dark');
+        
+        showNotification('Settings reset to defaults', 'info');
+    }
+}
+
+function exportData() {
+    if (confirm('Export all your analysis history? This will download a JSON file with all your data.')) {
+        fetch('/export-data', {
+            method: 'GET'
+        })
+        .then(response => response.blob())
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `analysis_history_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully!', 'success');
+        })
+        .catch(error => {
+            console.error('Export error:', error);
+            showNotification('Failed to export data', 'error');
+        });
+    }
+}
+
+function deleteAccount() {
+    const confirmation = prompt('Type "DELETE ACCOUNT" to confirm permanent deletion:');
+    if (confirmation === 'DELETE ACCOUNT') {
+        if (confirm('⚠️ WARNING: This action cannot be undone! All your data will be permanently deleted. Are you absolutely sure?')) {
+            fetch('/delete-account', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Account deleted successfully', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/logout';
+                    }, 2000);
+                } else {
+                    showNotification('Failed to delete account', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Delete error:', error);
+                showNotification('Failed to delete account', 'error');
+            });
+        }
+    }
+}
+
+function showNotification(message, type = 'info') {
+    // Simple notification system
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--${type}-color);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        box-shadow: var(--shadow-lg);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 300);
+    }, 3000);
+}
+
+// Add CSS for notification colors
+const style = document.createElement('style');
+style.textContent = `
+    :root {
+        --success-color: #00d4aa;
+        --error-color: #ff6b6b;
+        --info-color: #17a2b8;
+    }
+    
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

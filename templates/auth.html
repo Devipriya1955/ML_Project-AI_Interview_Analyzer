@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Interview Performance Analyzer{% endblock %}</title>
+    <meta name="description" content="AI-powered interview performance analysis">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/auth.css">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body class="auth-page">
+    <!-- Background -->
+    <div class="bg-gradient"></div>
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- Main Container -->
+    <div class="auth-container">
+        <!-- Logo/Brand -->
+        <div class="auth-brand">
+            <span class="brand-icon">🎭</span>
+            <span class="brand-text">InterviewAI</span>
+            <p class="brand-tagline">Master Your Interview Performance</p>
+        </div>
+
+        <!-- Auth Forms -->
+        <div class="auth-forms">
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-footer">
+            <p>&copy; 2024 Interview Performance Analyzer. Built with AI for your success.</p>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top" id="scrollTopBtn" title="Go to top">
+        <span>↑</span>
+    </button>
+
+    <script src="/static/js/auth.js"></script>
+</body>
+</html>

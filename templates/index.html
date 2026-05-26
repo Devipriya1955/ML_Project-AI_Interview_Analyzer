@@ -1,0 +1,205 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - Interview Performance Analyzer{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <div class="welcome-content">
+            <h2 class="welcome-title">Welcome back, {{ user.full_name or user.username }}!</h2>
+            <p class="welcome-subtitle">Ready to improve your interview performance?</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <div class="action-card">
+            <div class="action-icon">🎬</div>
+            <div class="action-content">
+                <h3 class="action-title">New Analysis</h3>
+                <p class="action-subtitle">Upload or record a video to get started</p>
+                <a href="#" class="btn btn-primary" id="quickAnalyzeBtn">
+                    <span class="btn-text">Start Analysis</span>
+                    <span class="btn-icon">🚀</span>
+                </a>
+            </div>
+        </div>
+        <div class="action-card">
+            <div class="action-icon">📊</div>
+            <div class="action-content">
+                <h3 class="action-title">View History</h3>
+                <p class="action-subtitle">Check your past analysis results</p>
+                <a href="/history" class="btn btn-outline">
+                    <span class="btn-text">View All</span>
+                    <span class="btn-icon">📈</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">AI-Powered Analysis</div>
+            <h1 class="hero-title">
+                Master Your <span class="gradient-text">Interview</span> Performance
+            </h1>
+            <p class="hero-subtitle">
+                Upload or record your interview video and get instant AI-powered analysis 
+                of your emotional state, confidence level, and communication effectiveness 
+                using advanced facial and speech emotion recognition.
+            </p>
+
+            <!-- Model Status -->
+            <div class="model-status" id="modelStatus">
+                <div class="status-item" id="faceModelStatus">
+                    <span class="status-dot"></span>
+                    <span>Face Model</span>
+                </div>
+                <div class="status-item" id="speechModelStatus">
+                    <span class="status-dot"></span>
+                    <span>Speech Model</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">👤</div>
+                <h3>Facial Analysis</h3>
+                <p>Detects 7 emotions from facial expressions using MediaPipe and deep learning in real-time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎤</div>
+                <h3>Speech Analysis</h3>
+                <p>Analyzes vocal tone, pitch, and energy patterns to identify emotional states from your voice.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔀</div>
+                <h3>Multimodal Fusion</h3>
+                <p>Combines face and speech signals for more accurate and reliable emotion detection.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Detailed Reports</h3>
+                <p>Get confidence scores, nervousness index, engagement metrics, and actionable improvement tips.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="upload-section" id="uploadSection">
+        <h2 class="section-title">Start Your Analysis</h2>
+        <p class="section-subtitle">Choose how you want to provide your interview video</p>
+
+        <div class="upload-options">
+            <!-- Upload Option -->
+            <div class="upload-card" id="uploadCard">
+                <div class="upload-icon">📁</div>
+                <h3>Upload Video</h3>
+                <p>Upload a pre-recorded interview video file</p>
+                <div class="upload-formats">MP4, AVI, MOV, WebM — Max 200MB</div>
+
+                <input type="file" id="videoInput" accept="video/*" hidden>
+                <div class="upload-dropzone" id="dropzone">
+                    <div class="dropzone-content" id="dropzoneContent">
+                        <div class="dropzone-icon">☁️</div>
+                        <p>Drag & drop your video here</p>
+                        <span>or</span>
+                        <button class="btn btn-outline" id="browseBtn">Browse Files</button>
+                    </div>
+                    <div class="file-selected" id="fileSelected" style="display:none;">
+                        <div class="file-icon">🎬</div>
+                        <div class="file-info">
+                            <span class="file-name" id="fileName"></span>
+                            <span class="file-size" id="fileSize"></span>
+                        </div>
+                        <button class="btn-remove" id="removeFile">✕</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-lg" id="analyzeBtn" disabled>
+                    <span class="btn-text">Analyze Video</span>
+                    <span class="btn-icon">→</span>
+                </button>
+            </div>
+
+            <!-- Record Option -->
+            <div class="upload-card" id="recordCard">
+                <div class="upload-icon">📹</div>
+                <h3>Record with Webcam</h3>
+                <p>Record yourself answering interview questions live</p>
+                <div class="upload-formats">Uses your browser's camera & microphone</div>
+
+                <div class="webcam-container" id="webcamContainer">
+                    <video id="webcamPreview" autoplay muted playsinline></video>
+                    <div class="webcam-overlay" id="webcamOverlay">
+                        <button class="btn btn-record" id="startWebcamBtn">
+                            <span>📷</span> Start Camera
+                        </button>
+                    </div>
+                    <div class="recording-controls" id="recordingControls" style="display:none;">
+                        <div class="recording-timer" id="recordingTimer">00:00</div>
+                        <div class="recording-buttons">
+                            <button class="btn btn-record-start" id="recordBtn">
+                                <span class="record-dot"></span> Record
+                            </button>
+                            <button class="btn btn-record-stop" id="stopRecordBtn" style="display:none;">
+                                ⏹ Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-lg" id="analyzeRecordingBtn" disabled>
+                    <span class="btn-text">Analyze Recording</span>
+                    <span class="btn-icon">→</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Processing Modal -->
+    <div class="modal-overlay" id="processingModal" style="display:none;">
+        <div class="modal-content">
+            <div class="processing-animation">
+                <div class="spinner"></div>
+                <div class="pulse-ring"></div>
+            </div>
+            <h2 class="processing-title">Analyzing Your Interview</h2>
+            <p class="processing-subtitle" id="processingStatus">Uploading video...</p>
+            <p class="processing-time">⏱️ Estimated time: 1-3 minutes depending on video length</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="processing-steps">
+                <div class="step" id="step1">
+                    <span class="step-icon">📹</span>
+                    <span>Processing Video</span>
+                </div>
+                <div class="step" id="step2">
+                    <span class="step-icon">👤</span>
+                    <span>Analyzing Facial Expressions</span>
+                </div>
+                <div class="step" id="step3">
+                    <span class="step-icon">🎤</span>
+                    <span>Analyzing Speech Patterns</span>
+                </div>
+                <div class="step" id="step4">
+                    <span class="step-icon">🔀</span>
+                    <span>Fusing Results</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/app.js"></script>
+{% endblock %}

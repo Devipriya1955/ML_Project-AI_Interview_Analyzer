@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+
+{% block title %}Analysis Results - Interview Performance Analyzer{% endblock %}
+
+{% block page_title %}Analysis Results{% endblock %}
+
+{% block extra_css %}
+<style>
+.results-page .page-content {
+    padding: 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Results Container -->
+
+    <!-- No Results State -->
+    <div class="no-results" id="noResults">
+        <div class="no-results-content">
+            <div class="no-results-icon">📊</div>
+            <h2>No Analysis Results Yet</h2>
+            <p>Upload or record an interview video to see your analysis results here.</p>
+            <a href="/" class="btn btn-primary btn-lg">
+                <span class="btn-text">Start Analysis</span>
+                <span class="btn-icon">→</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Results Dashboard -->
+    <div class="dashboard" id="dashboard" style="display:none;">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="dashboard-header-content">
+                <h1 class="dashboard-title">Interview Analysis Results</h1>
+                <p class="dashboard-subtitle" id="videoInfoText">Analysis complete</p>
+            </div>
+            <div class="dashboard-actions">
+                <a href="/" class="btn btn-outline">New Analysis</a>
+            </div>
+        </div>
+
+        <!-- Overall Score Card -->
+        <div class="overall-score-card" id="overallScoreCard">
+            <div class="overall-score-circle">
+                <svg viewBox="0 0 120 120" class="score-ring">
+                    <circle cx="60" cy="60" r="54" class="ring-bg"></circle>
+                    <circle cx="60" cy="60" r="54" class="ring-fill" id="overallRing"></circle>
+                </svg>
+                <div class="score-value" id="overallScoreValue">0</div>
+                <div class="score-label">Overall</div>
+            </div>
+            <div class="overall-summary" id="overallSummary">
+                <p class="summary-text" id="summaryText"></p>
+            </div>
+        </div>
+
+        <!-- Score Cards Grid -->
+        <div class="scores-grid">
+            <div class="score-card confidence-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">💪</span>
+                    <span class="score-card-title">Confidence</span>
+                </div>
+                <div class="score-card-value" id="confidenceScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill confidence-fill" id="confidenceFill"></div>
+                </div>
+                <p class="score-card-desc">How self-assured you appear through expressions and voice</p>
+            </div>
+
+            <div class="score-card nervousness-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">😰</span>
+                    <span class="score-card-title">Nervousness</span>
+                </div>
+                <div class="score-card-value" id="nervousnessScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill nervousness-fill" id="nervousnessFill"></div>
+                </div>
+                <p class="score-card-desc">Level of anxiety or stress detected (lower is better)</p>
+            </div>
+
+            <div class="score-card engagement-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">🔥</span>
+                    <span class="score-card-title">Engagement</span>
+                </div>
+                <div class="score-card-value" id="engagementScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill engagement-fill" id="engagementFill"></div>
+                </div>
+                <p class="score-card-desc">How emotionally expressive and involved you appear</p>
+            </div>
+
+            <div class="score-card stability-card">
+                <div class="score-card-header">
+                    <span class="score-card-icon">⚖️</span>
+                    <span class="score-card-title">Stability</span>
+                </div>
+                <div class="score-card-value" id="stabilityScore">0</div>
+                <div class="score-bar">
+                    <div class="score-bar-fill stability-fill" id="stabilityFill"></div>
+                </div>
+                <p class="score-card-desc">Consistency of your emotional state throughout the interview</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <!-- Emotion Timeline -->
+            <div class="chart-card chart-full-width">
+                <h3 class="chart-title">Emotion Timeline</h3>
+                <p class="chart-subtitle">How your emotions changed over time (face + speech fused)</p>
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Face vs Speech Distribution -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">Facial Emotions</h3>
+                    <p class="chart-subtitle">Distribution of detected facial expressions</p>
+                    <div class="chart-container chart-square">
+                        <canvas id="faceChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">Speech Emotions</h3>
+                    <p class="chart-subtitle">Distribution of detected vocal emotions</p>
+                    <div class="chart-container chart-square">
+                        <canvas id="speechChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Face vs Speech Comparison -->
+            <div class="chart-card chart-full-width">
+                <h3 class="chart-title">Face vs Speech Comparison</h3>
+                <p class="chart-subtitle">Side-by-side comparison of both modalities</p>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div class="feedback-section">
+            <h2 class="section-title">Actionable Feedback</h2>
+
+            <div class="feedback-grid">
+                <!-- Strengths -->
+                <div class="feedback-card strengths-card">
+                    <div class="feedback-header">
+                        <span class="feedback-icon">🌟</span>
+                        <h3>Strengths</h3>
+                    </div>
+                    <ul class="feedback-list" id="strengthsList"></ul>
+                </div>
+
+                <!-- Areas for Improvement -->
+                <div class="feedback-card improvements-card">
+                    <div class="feedback-header">
+                        <span class="feedback-icon">📈</span>
+                        <h3>Areas for Improvement</h3>
+                    </div>
+                    <ul class="feedback-list" id="improvementsList"></ul>
+                </div>
+
+                <!-- Tips -->
+                <div class="feedback-card tips-card">
+                    <div class="feedback-header">
+                        <span class="feedback-icon">💡</span>
+                        <h3>Pro Tips</h3>
+                    </div>
+                    <ul class="feedback-list" id="tipsList"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Timeline -->
+        <div class="timeline-section">
+            <h2 class="section-title">Detailed Emotion Timeline</h2>
+            <div class="timeline-table-wrapper">
+                <table class="timeline-table" id="timelineTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Face Emotion</th>
+                            <th>Speech Emotion</th>
+                            <th>Fused Result</th>
+                            <th>Agreement</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timelineBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/results.js"></script>
+{% endblock %}
